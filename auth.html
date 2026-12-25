@@ -1,9 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>E-Waste ATM | Secure Login</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
 
 <style>
 * {
@@ -14,98 +18,94 @@
 
 body {
     min-height: 100vh;
-    background: #070b1d;
-    color: white;
-    font-family: Arial, sans-serif;
     display: flex;
     justify-content: center;
     align-items: center;
+    background: #071522;
+    font-family: Arial, sans-serif;
+    color: white;
     padding: 20px;
 }
 
 .container {
     width: 100%;
-    max-width: 420px;
-    background: #101831;
-    border: 1px solid #6256c9;
-    border-radius: 20px;
-    padding: 35px 28px;
-    box-shadow: 0 0 35px #635bff35;
+    max-width: 400px;
+    background: #101f30;
+    border: 1px solid #263d50;
+    border-radius: 18px;
+    padding: 30px 24px;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.3);
 }
 
 .logo {
-    color: #8b7cff;
-    font-size: 23px;
+    font-size: 27px;
     font-weight: bold;
-    text-align: center;
-    margin-bottom: 30px;
+    color: #35e0b0;
+    margin-bottom: 20px;
 }
 
 h2 {
-    text-align: center;
-    margin-bottom: 12px;
-    font-size: 27px;
+    margin-bottom: 10px;
+    font-size: 25px;
 }
 
 .subtitle {
-    text-align: center;
-    color: #aab4d1;
-    margin-bottom: 30px;
+    color: #a9bac8;
+    font-size: 14px;
+    margin-bottom: 25px;
     line-height: 1.5;
-}
-
-label {
-    display: block;
-    margin: 18px 0 9px;
-    color: #c6cde5;
 }
 
 input {
     width: 100%;
     padding: 14px;
-    background: #080f25;
-    border: 1px solid #394a78;
+    margin: 10px 0;
+    border: 1px solid #344c60;
     border-radius: 9px;
+    background: #071522;
     color: white;
-    outline: none;
     font-size: 15px;
+    outline: none;
 }
 
 input:focus {
-    border-color: #927aff;
+    border-color: #35e0b0;
 }
 
 button {
     width: 100%;
     padding: 14px;
-    margin-top: 22px;
-    background: linear-gradient(90deg,#635bff,#a34dff);
+    margin-top: 12px;
     border: none;
     border-radius: 9px;
-    color: white;
-    font-size: 16px;
+    background: #35e0b0;
+    color: #071522;
+    font-size: 15px;
     font-weight: bold;
     cursor: pointer;
 }
 
 button:disabled {
-    opacity: 0.5;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.secondary {
+    background: transparent;
+    color: #35e0b0;
+    border: 1px solid #35e0b0;
 }
 
 #message {
-    text-align: center;
     margin-top: 18px;
     font-size: 14px;
     line-height: 1.5;
+    color: #35e0b0;
 }
 
 .hidden {
     display: none;
-}
-
-.back {
-    background: transparent;
-    border: 1px solid #6256c9;
 }
 </style>
 </head>
@@ -118,18 +118,17 @@ button:disabled {
 
     <h2>Welcome Back</h2>
 
-    <p class="subtitle" id="subtitle">
-        Login securely using your email OTP.
+    <p class="subtitle">
+        Login securely and continue your recycling journey.
     </p>
 
+    <!-- EMAIL SECTION -->
     <div id="emailSection">
-
-        <label>Email Address</label>
 
         <input
             type="email"
             id="email"
-            placeholder="Enter your email"
+            placeholder="Enter your email address"
             autocomplete="email"
         >
 
@@ -139,14 +138,17 @@ button:disabled {
 
     </div>
 
+    <!-- OTP SECTION -->
     <div id="otpSection" class="hidden">
 
-        <label>Enter 6-Digit OTP</label>
+        <p class="subtitle">
+            Enter the OTP sent to your email.
+        </p>
 
         <input
             type="text"
             id="otp"
-            placeholder="Enter OTP"
+            placeholder="Enter 6-digit OTP"
             inputmode="numeric"
             maxlength="6"
             autocomplete="one-time-code"
@@ -156,11 +158,11 @@ button:disabled {
             Verify OTP
         </button>
 
-        <button class="back" onclick="backToEmail()">
+        <button class="secondary" onclick="changeEmail()">
             Change Email
         </button>
 
-        <button class="back" onclick="sendOTP()">
+        <button class="secondary" onclick="resendOTP()">
             Resend OTP
         </button>
 
@@ -170,118 +172,186 @@ button:disabled {
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase.js"></script>
-
 <script>
 
 const emailInput = document.getElementById("email");
 const otpInput = document.getElementById("otp");
 const message = document.getElementById("message");
 
-function showMessage(text, success = false) {
-    message.style.color = success ? "#8bffce" : "#ff8585";
-    message.innerText = text;
-}
 
-async function sendOTP() {
-
-    const email = emailInput.value.trim();
-    const btn = document.getElementById("sendBtn");
-
-    if (!email || !email.includes("@")) {
-        showMessage("Please enter a valid email.");
-        return;
-    }
-
-    btn.disabled = true;
-    btn.innerText = "Sending...";
+// CHECK EXISTING LOGIN SESSION
+async function checkExistingSession() {
 
     try {
 
-        const { error } = await supabaseClient.auth.signInWithOtp({
-            email: email,
-            options: {
-                shouldCreateUser: true
-            }
-        });
-
-        if (error) throw error;
-
-        document.getElementById("emailSection").classList.add("hidden");
-        document.getElementById("otpSection").classList.remove("hidden");
-
-        document.getElementById("subtitle").innerText =
-            "Enter the OTP sent to " + email;
-
-        showMessage("OTP sent successfully! Check your email.", true);
-
-    } catch (error) {
-
-        showMessage(error.message);
-
-    } finally {
-
-        btn.disabled = false;
-        btn.innerText = "Send OTP";
-
-    }
-}
-
-async function verifyOTP() {
-
-    const email = emailInput.value.trim();
-    const token = otpInput.value.trim();
-    const btn = document.getElementById("verifyBtn");
-
-    if (!/^\d{6}$/.test(token)) {
-        showMessage("Please enter a valid 6-digit OTP.");
-        return;
-    }
-
-    btn.disabled = true;
-    btn.innerText = "Verifying...";
-
-    try {
-
-        const { data, error } = await supabaseClient.auth.verifyOtp({
-            email: email,
-            token: token,
-            type: "email"
-        });
+        const { data, error } =
+            await supabaseClient.auth.getSession();
 
         if (error) throw error;
 
         if (data.session) {
-            showMessage("Login successful! Opening dashboard...", true);
 
-            setTimeout(() => {
-                window.location.href = "dashboard.html";
-            }, 1000);
+            message.textContent = "Already logged in. Opening dashboard...";
+
+            window.location.replace("dashboard.html");
+
         }
 
     } catch (error) {
 
-        showMessage(error.message);
+        console.error("Session check failed:", error);
+
+    }
+
+}
+
+
+// RUN SESSION CHECK WHEN PAGE LOADS
+checkExistingSession();
+
+
+// SHOW MESSAGE
+function showMessage(text, color = "#35e0b0") {
+
+    message.textContent = text;
+    message.style.color = color;
+
+}
+
+
+// SEND OTP
+async function sendOTP() {
+
+    const email = emailInput.value.trim();
+
+    if (!email) {
+
+        showMessage("Please enter your email address.", "#ff7777");
+        return;
+
+    }
+
+    const button = document.getElementById("sendBtn");
+
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    try {
+
+        const { error } =
+            await supabaseClient.auth.signInWithOtp({
+
+                email: email,
+
+                options: {
+                    shouldCreateUser: true
+                }
+
+            });
+
+        if (error) throw error;
+
+        document.getElementById("emailSection")
+            .classList.add("hidden");
+
+        document.getElementById("otpSection")
+            .classList.remove("hidden");
+
+        showMessage("OTP sent successfully! Check your email.");
+
+    } catch (error) {
+
+        showMessage(error.message, "#ff7777");
 
     } finally {
 
-        btn.disabled = false;
-        btn.innerText = "Verify OTP";
+        button.disabled = false;
+        button.textContent = "Send OTP";
 
     }
+
 }
 
-function backToEmail() {
 
-    document.getElementById("otpSection").classList.add("hidden");
-    document.getElementById("emailSection").classList.remove("hidden");
+// VERIFY OTP
+async function verifyOTP() {
 
-    document.getElementById("subtitle").innerText =
-        "Login securely using your email OTP.";
+    const email = emailInput.value.trim();
+    const token = otpInput.value.trim();
 
-    message.innerText = "";
+    if (!token) {
+
+        showMessage("Please enter the OTP.", "#ff7777");
+        return;
+
+    }
+
+    const button = document.getElementById("verifyBtn");
+
+    button.disabled = true;
+    button.textContent = "Verifying...";
+
+    try {
+
+        const { data, error } =
+            await supabaseClient.auth.verifyOtp({
+
+                email: email,
+                token: token,
+                type: "email"
+
+            });
+
+        if (error) throw error;
+
+        if (data.session) {
+
+            showMessage("Login successful! Opening dashboard...");
+
+            setTimeout(() => {
+
+                window.location.replace("dashboard.html");
+
+            }, 1000);
+
+        }
+
+    } catch (error) {
+
+        showMessage(error.message, "#ff7777");
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Verify OTP";
+
+    }
+
+}
+
+
+// CHANGE EMAIL
+function changeEmail() {
+
+    document.getElementById("otpSection")
+        .classList.add("hidden");
+
+    document.getElementById("emailSection")
+        .classList.remove("hidden");
+
     otpInput.value = "";
+
+    showMessage("");
+
+}
+
+
+// RESEND OTP
+async function resendOTP() {
+
+    otpInput.value = "";
+
+    await sendOTP();
 
 }
 
