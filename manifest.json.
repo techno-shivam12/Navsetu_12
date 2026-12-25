@@ -1,0 +1,12 @@
+
+{
+  "name": "Navsetu - E-Waste ATM",
+  "short_name": "Navsetu",
+  "description": "Recycle e-waste and earn rewards.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071522",
+  "theme_color": "#35e0b0",
+  "orientation": "portrait"
+}

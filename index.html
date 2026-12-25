@@ -1,9 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Navsetu | E-Waste ATM</title>
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#35e0b0">
+
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+        .then(() => console.log("Navsetu PWA Ready"))
+        .catch(error => console.error(error));
+    });
+}
+</script>
 
 <style>
 * {
@@ -125,7 +139,7 @@ footer {
     color: #8295a5;
 }
 </style>
-</head>
+</>
 
 <body>
 
@@ -188,4 +202,4 @@ footer {
 <script src="supabase.js"></script>
 
 </body>
-</html>
+</>
