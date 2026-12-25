@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile | E-Waste ATM</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:25px;
+ background:#090e20;color:white;
+ font-family:Arial,sans-serif;
+}
+.container{
+ max-width:450px;margin:35px auto;
+ background:#151d38;padding:25px;
+ border-radius:18px;
+ border:1px solid #303e65;
+}
+h2{color:#65d9ff}
+label{display:block;margin:18px 0 8px}
+input,select{
+ width:100%;padding:13px;
+ border-radius:9px;border:1px solid #405078;
+ background:#0d1530;color:white;
+}
+button{
+ width:100%;padding:14px;margin-top:22px;
+ background:#00bfff;color:#06101e;
+ border:0;border-radius:9px;
+ font-weight:bold;font-size:16px;
+}
+#message{margin-top:15px;color:#65ffad}
+a{color:#65d9ff}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>My Profile</h2>
+<p>Manage your E-Waste ATM account.</p>
+
+<label>Username</label>
+<input id="username" placeholder="Enter username">
+
+<label>Age Group</label>
+<select id="age_group">
+<option value="">Select age group</option>
+<option value="Under 15">Under 15</option>
+<option value="15-18">15-18</option>
+<option value="19-25">19-25</option>
+<option value="Above 25">Above 25</option>
+</select>
+
+<label>Choose Theme</label>
+<select id="theme">
+<option value="neon">Neon Innovation</option>
+<option value="blue">Blue Technology</option>
+<option value="dark">Dark Mode</option>
+</select>
+
+<button onclick="saveProfile()">Save Changes</button>
+<p id="message"></p>
+<p><a href="dashboard.html">← Back to Dashboard</a></p>
+</div>
+
+<script>
+let currentUser;
+
+async function loadProfile(){
+ const {data:{user},error} =
+ await supabaseClient.auth.getUser();
+
+ if(error || !user){
+  location.href="auth.html";
+  return;
+ }
+
+ currentUser=user;
+
+ const {data,error:profileError} =
+ await supabaseClient
+ .from("profiles")
+ .select("username,age_group,selected_theme")
+ .eq("id",user.id)
+ .maybeSingle();
+
+ if(profileError){
+  document.getElementById("message").innerText =
+  profileError.message;
+  return;
+ }
+
+ if(data){
+  document.getElementById("username").value=data.username||"";
+  document.getElementById("age_group").value=data.age_group||"";
+  document.getElementById("theme").value=data.selected_theme||"neon";
+ }
+}
+
+async function saveProfile(){
+ if(!currentUser)return;
+
+ const username=document.getElementById("username").value.trim();
+ const age_group=document.getElementById("age_group").value;
+ const selected_theme=document.getElementById("theme").value;
+ const message=document.getElementById("message");
+
+ if(!username){
+  message.innerText="Please enter a username.";
+  return;
+ }
+
+ message.innerText="Saving...";
+
+ const {error}=await supabaseClient
+ .from("profiles")
+ .update({username,age_group,selected_theme})
+ .eq("id",currentUser.id);
+
+ if(error){
+  message.innerText="Error: "+error.message;
+ }else{
+  message.innerText="Profile updated successfully!";
+ }
+}
+
+loadProfile();
+</script>
+</body>
+</html>
