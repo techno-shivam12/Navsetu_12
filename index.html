@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Waste ATM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #071522;
+            color: white;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 8%;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #35e0b0;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .tag {
+            color: #35e0b0;
+            border: 1px solid #35e0b0;
+            padding: 8px 16px;
+            border-radius: 30px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: clamp(38px, 8vw, 65px);
+            margin-bottom: 20px;
+        }
+
+        h1 span {
+            color: #35e0b0;
+        }
+
+        .hero p {
+            color: #aab9c5;
+            max-width: 550px;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background: #35e0b0;
+            color: #071522;
+            padding: 14px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 40px 8%;
+        }
+
+        .card {
+            background: #102536;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #203c4e;
+        }
+
+        .card h3 {
+            color: #35e0b0;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: #aab9c5;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #8295a5;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">♻ E-WASTE ATM</div>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <div class="tag">SMART RECYCLING SYSTEM</div>
+
+    <h1>Give E-Waste<br>
+    <span>A New Life.</span></h1>
+
+    <p>
+        Turn your unused electronic devices into valuable resources.
+        Recycle responsibly, earn reward points and help build a
+        sustainable future.
+    </p>
+
+    <a href="#features" class="btn">Explore Platform →</a>
+</section>
+
+<section class="features" id="features">
+    <div class="card">
+        <h3>♻ Smart Recycling</h3>
+        <p>Deposit unused electronic items through our smart ATM system.</p>
+    </div>
+
+    <div class="card">
+        <h3>⭐ Earn Rewards</h3>
+        <p>Earn points for responsible e-waste recycling.</p>
+    </div>
+
+    <div class="card">
+        <h3>📊 Track Deposits</h3>
+        <p>Keep track of your recycling activity and reward history.</p>
+    </div>
+</section>
+
+<footer>
+    © 2026 E-Waste ATM | Building a Greener Tomorrow
+</footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+</body>
+</html>

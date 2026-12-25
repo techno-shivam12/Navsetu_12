@@ -1,0 +1,507 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rewards Store | E-Waste ATM</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #070b1d;
+    --card: #101831;
+    --border: #384a83;
+    --accent: #9a83ff;
+    --text: white;
+    --muted: #aab4d1;
+}
+
+body.blue {
+    --bg: #061426;
+    --card: #0c2340;
+    --border: #24618b;
+    --accent: #45c8ff;
+    --muted: #b5d8ef;
+}
+
+body.dark {
+    --bg: #101010;
+    --card: #1c1c1c;
+    --border: #383838;
+    --accent: #eeeeee;
+    --muted: #bdbdbd;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 20px 6%;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    color: var(--accent);
+    font-size: 21px;
+    font-weight: bold;
+}
+
+button {
+    padding: 11px 16px;
+    background: var(--accent);
+    color: #080b1b;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 35px 6%;
+}
+
+.heading {
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    color: var(--accent);
+    margin-bottom: 10px;
+}
+
+.heading p {
+    color: var(--muted);
+}
+
+.balance {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 35px;
+}
+
+.balance h3 {
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.points {
+    color: var(--accent);
+    font-size: 35px;
+    font-weight: bold;
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+.rewards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 20px;
+}
+
+.reward {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 22px;
+    transition: 0.25s;
+}
+
+.reward:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent);
+}
+
+.reward-icon {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.reward h3 {
+    margin-bottom: 9px;
+}
+
+.reward p {
+    color: var(--muted);
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+.cost {
+    color: var(--accent);
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.reward button {
+    width: 100%;
+}
+
+.reward button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.section {
+    margin-top: 40px;
+}
+
+.note {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 17px;
+    border-radius: 12px;
+    color: var(--muted);
+    margin-top: 30px;
+    line-height: 1.6;
+}
+
+#message {
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 10px;
+    display: none;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+#message.success {
+    display: block;
+    border: 1px solid #20c997;
+    color: #20c997;
+}
+
+#message.error {
+    display: block;
+    border: 1px solid #ff6464;
+    color: #ff7777;
+}
+
+.history-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 17px;
+    margin-bottom: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.history-card small {
+    color: var(--muted);
+}
+
+.empty {
+    color: var(--muted);
+    padding: 15px 0;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 30px;
+}
+
+@media(max-width: 500px) {
+    main {
+        padding: 25px 5%;
+    }
+    .points {
+        font-size: 30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">♻ E-WASTE ATM</div>
+    <button onclick="location.href='dashboard.html'">
+        Dashboard
+    </button>
+</header>
+
+<main>
+
+    <div class="heading">
+        <h1>🎁 Rewards Store</h1>
+        <p>Recycle more. Earn more. Get rewarded.</p>
+    </div>
+
+    <div class="balance">
+        <h3>Your Available Points</h3>
+        <div class="points" id="points">Loading...</div>
+    </div>
+
+    <h2>Explore Rewards</h2>
+
+    <div class="rewards">
+
+        <div class="reward">
+            <div class="reward-icon">📓</div>
+            <h3>Eco Notebook</h3>
+            <p>Environment-friendly notebook.</p>
+            <div class="cost">100 Points</div>
+            <button class="redeem" data-reward="Eco Notebook" data-cost="100" disabled>
+                Loading...
+            </button>
+        </div>
+
+        <div class="reward">
+            <div class="reward-icon">👜</div>
+            <h3>Eco Bag</h3>
+            <p>Reusable shopping bag.</p>
+            <div class="cost">150 Points</div>
+            <button class="redeem" data-reward="Eco Bag" data-cost="150" disabled>
+                Loading...
+            </button>
+        </div>
+
+        <div class="reward">
+            <div class="reward-icon">🌱</div>
+            <h3>Small Plant</h3>
+            <p>A little step towards a greener planet.</p>
+            <div class="cost">200 Points</div>
+            <button class="redeem" data-reward="Small Plant" data-cost="200" disabled>
+                Loading...
+            </button>
+        </div>
+
+        <div class="reward">
+            <div class="reward-icon">🥤</div>
+            <h3>Steel Bottle</h3>
+            <p>Reusable water bottle.</p>
+            <div class="cost">250 Points</div>
+            <button class="redeem" data-reward="Steel Bottle" data-cost="250" disabled>
+                Loading...
+            </button>
+        </div>
+
+    </div>
+
+    <div id="message"></div>
+
+    <div class="note">
+        <b>♻ Important:</b>
+        Rewards can be redeemed only using verified
+        reward points. Redemption requests are recorded
+        with a unique transaction ID.
+    </div>
+
+    <div class="section">
+        <h2>📋 Redemption History</h2>
+        <div id="history">
+            <p class="empty">Loading history...</p>
+        </div>
+    </div>
+
+</main>
+
+<footer>
+    © 2026 E-Waste ATM | Rewards for a Greener Tomorrow
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+let currentUser = null;
+let availablePoints = 0;
+
+const message = document.getElementById("message");
+
+function showMessage(text, type) {
+    message.className = type;
+    message.textContent = text;
+}
+
+function updateButtons() {
+    document.querySelectorAll(".redeem").forEach(button => {
+        const cost = Number(button.dataset.cost);
+
+        button.disabled = availablePoints < cost;
+        button.textContent =
+            availablePoints >= cost ? "Redeem Now" : "Not Enough Points";
+    });
+}
+
+async function loadRewards() {
+
+    const {data: userData, error: authError} =
+        await supabaseClient.auth.getUser();
+
+    if(authError || !userData.user) {
+        location.href = "auth.html";
+        return;
+    }
+
+    currentUser = userData.user;
+
+    const {data: rewards, error} =
+        await supabaseClient
+        .from("reward_transactions")
+        .select("points_change")
+        .eq("user_id", currentUser.id);
+
+    if(error) {
+        document.getElementById("points").innerText = "Unable to load";
+        showMessage(error.message, "error");
+        return;
+    }
+
+    availablePoints = (rewards || []).reduce(
+        (sum, item) =>
+            sum + Number(item.points_change || 0),
+        0
+    );
+
+    document.getElementById("points").innerText =
+        availablePoints + " Points";
+
+    const {data: profile} =
+        await supabaseClient
+        .from("profiles")
+        .select("selected_theme")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+    const theme = profile?.selected_theme || "neon";
+
+    document.body.classList.remove("blue", "dark");
+
+    if(theme === "blue") {
+        document.body.classList.add("blue");
+    }
+
+    if(theme === "dark") {
+        document.body.classList.add("dark");
+    }
+
+    updateButtons();
+    await loadHistory();
+}
+
+async function redeemReward(rewardName, button) {
+
+    if(button.disabled) return;
+
+    const cost = Number(button.dataset.cost);
+
+    if(availablePoints < cost) {
+        showMessage("Not enough points!", "error");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Processing...";
+
+    message.style.display = "none";
+
+    const {data, error} =
+        await supabaseClient.rpc("redeem_reward", {
+            p_reward_name: rewardName
+        });
+
+    if(error) {
+        showMessage(error.message, "error");
+        updateButtons();
+        return;
+    }
+
+    showMessage(
+        "🎉 Reward redeemed successfully! " +
+        "Redemption ID: " + data.redemption_code +
+        " | Points spent: " + data.points_spent +
+        " | Remaining: " + data.remaining_points,
+        "success"
+    );
+
+    await loadRewards();
+}
+
+async function loadHistory() {
+
+    const {data, error} =
+        await supabaseClient
+        .from("redemptions")
+        .select("reward_name, points_spent, redemption_code, status, created_at")
+        .eq("user_id", currentUser.id)
+        .order("created_at", {ascending: false});
+
+    const history = document.getElementById("history");
+
+    if(error) {
+        history.textContent = "Unable to load redemption history.";
+        return;
+    }
+
+    if(!data || data.length === 0) {
+        history.innerHTML =
+            '<p class="empty">No redemption history yet.</p>';
+        return;
+    }
+
+    history.innerHTML = "";
+
+    data.forEach(item => {
+
+        const card = document.createElement("div");
+        card.className = "history-card";
+
+        const name = document.createElement("b");
+        name.textContent = "🎁 " + item.reward_name;
+
+        const details = document.createElement("div");
+        details.textContent =
+            "Points spent: " + item.points_spent;
+
+        const code = document.createElement("div");
+        code.textContent =
+            "Redemption ID: " + item.redemption_code;
+
+        const status = document.createElement("div");
+        status.textContent = "Status: " + item.status;
+
+        const date = document.createElement("small");
+        date.textContent =
+            new Date(item.created_at).toLocaleString();
+
+        card.append(name, details, code, status, date);
+        history.appendChild(card);
+    });
+}
+
+document.querySelectorAll(".redeem").forEach(button => {
+
+    button.addEventListener("click", () => {
+        redeemReward(button.dataset.reward, button);
+    });
+
+});
+
+loadRewards();
+
+</script>
+
+</body>
+</html>

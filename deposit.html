@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deposit E-Waste | E-Waste ATM</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+--bg:#070b1d;
+--card:#101831;
+--border:#384a83;
+--accent:#9a83ff;
+--text:white;
+--muted:#aab4d1;
+}
+
+body{
+background:var(--bg);
+color:var(--text);
+font-family:Arial,sans-serif;
+padding:20px;
+}
+
+.container{
+max-width:500px;
+margin:35px auto;
+background:var(--card);
+border:1px solid var(--border);
+border-radius:18px;
+padding:25px;
+}
+
+h1{
+color:var(--accent);
+margin-bottom:10px;
+}
+
+.subtitle{
+color:var(--muted);
+margin-bottom:25px;
+}
+
+label{
+display:block;
+margin:20px 0 9px;
+}
+
+select,textarea,input{
+width:100%;
+padding:13px;
+border-radius:9px;
+border:1px solid var(--border);
+background:var(--bg);
+color:white;
+font-size:15px;
+}
+
+textarea{
+resize:vertical;
+min-height:85px;
+}
+
+input::placeholder,textarea::placeholder{
+color:var(--muted);
+}
+
+.hint{
+font-size:12px;
+color:var(--muted);
+margin-top:7px;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:22px;
+background:var(--accent);
+color:#080b1b;
+border:none;
+border-radius:9px;
+font-weight:bold;
+font-size:16px;
+cursor:pointer;
+}
+
+button:disabled{opacity:.6}
+
+.back{
+display:block;
+margin-top:22px;
+color:var(--accent);
+text-decoration:none;
+}
+
+.info{
+background:#192344;
+padding:14px;
+border-radius:10px;
+margin-top:22px;
+color:var(--muted);
+line-height:1.6;
+}
+
+#message{
+margin-top:15px;
+line-height:1.7;
+overflow-wrap:anywhere;
+}
+
+.success{color:#62edbd}
+.error{color:#ff7777}
+
+@media(max-width:480px){
+.container{padding:20px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>♻ Deposit E-Waste</h1>
+
+<p class="subtitle">
+Give your electronic waste a second life.
+</p>
+
+<form id="depositForm">
+
+<label for="category">Select E-Waste Category</label>
+
+<select id="category" required>
+<option value="">Choose category</option>
+<option value="Mobile Phone">Mobile Phone</option>
+<option value="Laptop">Laptop</option>
+<option value="Charger">Charger</option>
+<option value="Battery">Battery</option>
+<option value="Circuit Board">Circuit Board</option>
+<option value="Cables">Cables</option>
+<option value="Other Electronics">Other Electronics</option>
+</select>
+
+<label for="condition">Item Condition</label>
+
+<select id="condition" required>
+<option value="">Select condition</option>
+<option value="Working">Working</option>
+<option value="Partially Working">Partially Working</option>
+<option value="Not Working">Not Working</option>
+<option value="Damaged">Damaged</option>
+</select>
+
+<label for="weight">E-Waste Weight (kg)</label>
+
+<input
+type="number"
+id="weight"
+placeholder="Example: 0.50"
+min="0.01"
+step="0.01"
+required
+>
+
+<p class="hint">
+Enter the actual measured weight in kilograms.
+</p>
+
+<label for="description">Additional Details</label>
+
+<textarea
+id="description"
+placeholder="Enter optional details about your item..."
+></textarea>
+
+<button type="submit" id="submitBtn">
+Continue
+</button>
+
+</form>
+
+<p id="message"></p>
+
+<div class="info">
+<b>Note:</b> Your request will be recorded as Pending.
+Reward points will be issued only after actual deposit verification.
+</div>
+
+<a href="dashboard.html" class="back">
+← Back to Dashboard
+</a>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+
+const form=document.getElementById("depositForm");
+const message=document.getElementById("message");
+const submitBtn=document.getElementById("submitBtn");
+
+async function checkLogin(){
+
+const {data,error}=await supabaseClient.auth.getUser();
+
+if(error || !data.user){
+window.location.href="auth.html";
+return false;
+}
+
+return true;
+}
+
+form.addEventListener("submit",async function(event){
+
+event.preventDefault();
+
+message.innerText="";
+message.className="";
+
+submitBtn.disabled=true;
+submitBtn.innerText="Submitting...";
+
+try{
+
+const loggedIn=await checkLogin();
+
+if(!loggedIn)return;
+
+const category=document.getElementById("category").value;
+const condition=document.getElementById("condition").value;
+const weight=Number(document.getElementById("weight").value);
+
+if(!category || !condition){
+throw new Error("Please select category and condition.");
+}
+
+if(!Number.isFinite(weight) || weight<=0){
+throw new Error("Please enter a valid weight greater than 0 kg.");
+}
+
+const {data,error}=await supabaseClient.functions.invoke(
+"submit-deposit",
+{
+body:{
+item_category:category,
+condition:condition,
+weight_kg:weight
+}
+}
+);
+
+if(error)throw error;
+
+if(!data || !data.success){
+throw new Error(data?.error || "Deposit request failed.");
+}
+
+message.className="success";
+
+message.innerHTML=
+"<b>Deposit Request Created!</b><br>"+
+"Transaction ID: "+escapeHTML(data.deposit.transaction_code)+
+"<br>Weight: "+weight.toFixed(2)+" kg"+
+"<br>Status: "+escapeHTML(data.deposit.status)+
+"<br>Points: 0";
+
+form.reset();
+
+}catch(error){
+
+console.error(error);
+
+message.className="error";
+message.innerText="Error: "+error.message;
+
+}finally{
+
+submitBtn.disabled=false;
+submitBtn.innerText="Continue";
+
+}
+
+});
+
+function escapeHTML(value){
+
+return String(value).replace(/[&<>"']/g,char=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+})[char]);
+
+}
+
+checkLogin();
+
+</script>
+
+</body>
+</html>
