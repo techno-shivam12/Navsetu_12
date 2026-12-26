@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -212,7 +211,7 @@ You will receive 25 points per kg after approval.
 
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://jsdelivr.net"></script>
 <script src="supabase.js"></script>
 
 <script>
@@ -266,19 +265,30 @@ if(!/^[01]{6}$/.test(code)){
 throw new Error("Enter a valid 6-bit binary code.");
 }
 
-const {data,error}=await supabaseClient.functions.invoke(
-"submit-deposit",
-{
-body:{
+const {data:{session}}=await supabaseClient.auth.getSession();
+if(!session)throw new Error("Please login again.");
+
+const fnUrl="https://"+"vqfqjbtzmynmloeqnsgp.supabase.co/functions/v1/submit-deposit";
+
+const res=await fetch(fnUrl,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+session.access_token
+},
+body:JSON.stringify({
 item_category:category,
 condition:condition,
 weight_kg:weight,
 code:code
-}
-}
-);
+})
+});
 
-if(error)throw error;
+const data=await res.json().catch(()=>({}));
+
+if(!res.ok){
+throw new Error(data?.error || "Server error "+res.status);
+}
 
 if(!data || !data.success){
 throw new Error(data?.error || "Deposit request failed.");
@@ -318,7 +328,7 @@ return String(value).replace(/[&<>"']/g,char=>({
 "<":"&lt;",
 ">":"&gt;",
 '"':"&quot;",
-"'":"&#39;"
+"'":"'"
 })[char]);
 
 }
