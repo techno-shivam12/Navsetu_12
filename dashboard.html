@@ -4,432 +4,200 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>E-Waste ATM | Dashboard</title>
+<title>NAVSETU | Dashboard</title>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 
 :root{
---bg:#070b1d;
---card:#101831;
---border:#384a83;
---accent:#9a83ff;
---button:#28234c;
---text:#fff;
---muted:#aab4d1;
+--bg:#070b1d;--card:#101831;--border:#384a83;
+--accent:#9a83ff;--button:#28234c;
+--text:#fff;--muted:#aab4d1;
 --shadow:rgba(154,131,255,.12);
 }
 
 body.blue{
---bg:#061426;
---card:#0c2340;
---border:#24618b;
---accent:#45c8ff;
---button:#123b5c;
---muted:#b5d8ef;
---shadow:rgba(69,200,255,.12);
+--bg:#061426;--card:#0c2340;--border:#24618b;
+--accent:#45c8ff;--button:#123b5c;
+--muted:#b5d8ef;--shadow:rgba(69,200,255,.12);
 }
 
 body.dark{
---bg:#101010;
---card:#1c1c1c;
---border:#383838;
---accent:#eee;
---button:#292929;
---muted:#bdbdbd;
---shadow:rgba(255,255,255,.06);
+--bg:#101010;--card:#1c1c1c;--border:#383838;
+--accent:#eee;--button:#292929;
+--muted:#bdbdbd;--shadow:rgba(255,255,255,.06);
 }
 
 body{
-background:var(--bg);
-color:var(--text);
-font-family:Arial,sans-serif;
-min-height:100vh;
+background:var(--bg);color:var(--text);
+font-family:Arial,sans-serif;min-height:100vh;
 }
 
 button,input,select{font:inherit}
 button{cursor:pointer}
-
-.layout{
-display:flex;
-min-height:100vh;
-}
-
-/* SIDEBAR */
+.layout{display:flex;min-height:100vh}
 
 .sidebar{
-width:245px;
-background:var(--card);
+width:245px;background:var(--card);
 border-right:1px solid var(--border);
-padding:25px 18px;
-position:fixed;
-height:100vh;
-display:flex;
-flex-direction:column;
-z-index:10;
+padding:25px 18px;position:fixed;height:100vh;
+display:flex;flex-direction:column;z-index:10;
 }
 
-.logo{
-color:var(--accent);
-font-size:21px;
-font-weight:bold;
-margin-bottom:40px;
-}
-
-.nav-title{
-color:var(--muted);
-font-size:11px;
-letter-spacing:2px;
-margin:12px 10px;
-}
+.logo{color:var(--accent);font-size:21px;font-weight:bold;margin-bottom:40px}
+.nav-title{color:var(--muted);font-size:11px;letter-spacing:2px;margin:12px 10px}
 
 .nav-link{
-display:block;
-text-decoration:none;
-color:var(--muted);
-padding:14px 13px;
-border-radius:10px;
-margin-bottom:7px;
-transition:.2s;
+display:block;text-decoration:none;color:var(--muted);
+padding:14px 13px;border-radius:10px;margin-bottom:7px;
 }
 
-.nav-link:hover,.nav-link.active{
-background:var(--button);
-color:var(--accent);
-}
-
-.sidebar-bottom{
-margin-top:auto;
-}
+.nav-link:hover,.nav-link.active{background:var(--button);color:var(--accent)}
+.sidebar-bottom{margin-top:auto}
 
 .logout{
-width:100%;
-padding:13px;
-border:1px solid var(--border);
-background:transparent;
-color:var(--text);
-border-radius:10px;
+width:100%;padding:13px;border:1px solid var(--border);
+background:transparent;color:var(--text);border-radius:10px;
 }
 
-/* MAIN */
-
 .main{
-margin-left:245px;
-width:calc(100% - 245px);
-padding:28px 4%;
-max-width:1600px;
+margin-left:245px;width:calc(100% - 245px);
+padding:28px 4%;max-width:1600px;
 }
 
 .topbar{
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:15px;
-margin-bottom:35px;
-flex-wrap:wrap;
+display:flex;justify-content:space-between;
+align-items:center;gap:15px;margin-bottom:35px;flex-wrap:wrap;
 }
 
 .menu-btn{
-display:none;
-background:var(--button);
-border:1px solid var(--border);
-color:var(--text);
-padding:10px 14px;
-border-radius:9px;
+display:none;background:var(--button);
+border:1px solid var(--border);color:var(--text);
+padding:10px 14px;border-radius:9px;
 }
 
-.top-right{
-display:flex;
-align-items:center;
-gap:12px;
-}
-
-.theme-label{
-color:var(--muted);
-font-size:13px;
-}
+.top-right{display:flex;align-items:center;gap:12px}
+.theme-label{color:var(--muted);font-size:13px}
 
 .avatar{
-width:42px;
-height:42px;
-border-radius:50%;
-background:var(--button);
-border:1px solid var(--accent);
-display:grid;
-place-items:center;
-color:var(--accent);
-font-weight:bold;
+width:42px;height:42px;border-radius:50%;
+background:var(--button);border:1px solid var(--accent);
+display:grid;place-items:center;color:var(--accent);font-weight:bold;
 }
 
 .welcome{
 background:linear-gradient(120deg,var(--card),var(--button));
-border:1px solid var(--border);
-border-radius:20px;
-padding:30px;
-margin-bottom:28px;
-box-shadow:0 10px 35px var(--shadow);
+border:1px solid var(--border);border-radius:20px;
+padding:30px;margin-bottom:28px;box-shadow:0 10px 35px var(--shadow);
 }
 
-.welcome small{
-color:var(--accent);
-letter-spacing:2px;
-font-weight:bold;
-}
-
-.welcome h1{
-font-size:30px;
-margin:13px 0 10px;
-}
-
-.welcome p{
-color:var(--muted);
-line-height:1.7;
-overflow-wrap:anywhere;
-}
+.welcome small{color:var(--accent);letter-spacing:2px;font-weight:bold}
+.welcome h1{font-size:30px;margin:13px 0 10px}
+.welcome p{color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
 
 .deposit-btn{
-display:inline-block;
-margin-top:22px;
-padding:14px 20px;
-border-radius:10px;
-border:0;
-background:var(--accent);
-color:#080b1b;
-font-weight:bold;
-text-decoration:none;
+display:inline-block;margin-top:22px;padding:14px 20px;
+border-radius:10px;border:0;background:var(--accent);
+color:#080b1b;font-weight:bold;text-decoration:none;
 }
 
-/* STATS */
-
-.section-title{
-font-size:20px;
-margin:30px 0 17px;
-}
+.section-title{font-size:20px;margin:30px 0 17px}
 
 .stats{
-display:grid;
-grid-template-columns:repeat(4,1fr);
-gap:16px;
+display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
 }
 
 .stat-card{
-background:var(--card);
-border:1px solid var(--border);
-padding:23px;
-border-radius:16px;
-transition:.25s;
+background:var(--card);border:1px solid var(--border);
+padding:23px;border-radius:16px;transition:.25s;
 }
 
-.stat-card:hover{
-transform:translateY(-4px);
-box-shadow:0 10px 25px var(--shadow);
-}
+.stat-card:hover{transform:translateY(-4px);box-shadow:0 10px 25px var(--shadow)}
+.stat-icon{font-size:23px;margin-bottom:15px}
+.stat-card p{color:var(--muted);font-size:13px;margin-bottom:12px}
+.stat-card h2{font-size:30px;color:var(--accent);overflow-wrap:anywhere}
 
-.stat-icon{
-font-size:23px;
-margin-bottom:15px;
-}
-
-.stat-card p{
-color:var(--muted);
-font-size:13px;
-margin-bottom:12px;
-}
-
-.stat-card h2{
-font-size:32px;
-color:var(--accent);
-}
-
-/* PROGRESS */
-
-.progress-card{
-background:var(--card);
-border:1px solid var(--border);
-padding:24px;
-border-radius:16px;
+.progress-card,.history-card,.how-card{
+background:var(--card);border:1px solid var(--border);
+border-radius:16px;padding:24px;
 }
 
 .progress-info{
-display:flex;
-justify-content:space-between;
-gap:10px;
-margin:15px 0;
-color:var(--muted);
-font-size:13px;
+display:flex;justify-content:space-between;gap:10px;
+margin:15px 0;color:var(--muted);font-size:13px;
 }
 
-.progress-track{
-height:12px;
-border-radius:20px;
-background:var(--button);
-overflow:hidden;
+.progress-track{height:12px;border-radius:20px;background:var(--button);overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--accent);border-radius:20px;transition:width 1s ease}
+.progress-note{color:var(--muted);font-size:13px;margin-top:13px;line-height:1.6}
+
+.history-controls{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+
+.history-controls input,.history-controls select{
+background:var(--bg);border:1px solid var(--border);
+color:var(--text);padding:12px;border-radius:9px;
+outline:none;min-width:140px;
 }
 
-.progress-fill{
-height:100%;
-width:0;
-background:var(--accent);
-border-radius:20px;
-transition:width 1s ease;
-}
-
-.progress-note{
-color:var(--muted);
-font-size:13px;
-margin-top:13px;
-line-height:1.6;
-}
-
-/* HISTORY */
-
-.history-card{
-background:var(--card);
-border:1px solid var(--border);
-border-radius:16px;
-padding:22px;
-}
-
-.history-controls{
-display:flex;
-gap:12px;
-margin-bottom:20px;
-flex-wrap:wrap;
-}
-
-.history-controls input,
-.history-controls select{
-background:var(--bg);
-border:1px solid var(--border);
-color:var(--text);
-padding:12px;
-border-radius:9px;
-outline:none;
-min-width:140px;
-}
-
-.history-controls input{
-flex:1;
-}
-
-.history-item{
-padding:18px 0;
-border-bottom:1px solid var(--border);
-overflow-wrap:anywhere;
-}
-
-.history-item:last-child{
-border-bottom:0;
-}
-
-.history-item h3{
-font-size:15px;
-margin-bottom:10px;
-}
-
-.history-item p{
-color:var(--muted);
-font-size:13px;
-line-height:1.9;
-}
-
-.status{
-display:inline-block;
-margin-top:10px;
-padding:6px 11px;
-border-radius:20px;
-font-size:12px;
-font-weight:bold;
-background:var(--button);
-}
-
+.history-controls input{flex:1}
+.history-item{padding:18px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.history-item:last-child{border-bottom:0}
+.history-item h3{font-size:15px;margin-bottom:10px}
+.history-item p{color:var(--muted);font-size:13px;line-height:1.9}
+.status{display:inline-block;margin-top:10px;padding:6px 11px;border-radius:20px;font-size:12px;font-weight:bold;background:var(--button)}
 .pending{color:#ffc76a}
 .verified{color:#62edbd}
+.empty{color:var(--muted);padding:20px 0}
+.message{color:#ffcc80;margin-bottom:15px;overflow-wrap:anywhere}
+.how-card p{color:var(--muted);line-height:2}
 
-.empty{
-color:var(--muted);
-padding:20px 0;
-}
-
-.message{
-color:#ffcc80;
-margin-bottom:15px;
-overflow-wrap:anywhere;
-}
-
-.how-card{
-background:var(--card);
+.verify-input{
+width:100%;padding:14px;border-radius:9px;
+background:var(--bg);color:var(--text);
 border:1px solid var(--border);
-border-radius:16px;
-padding:23px;
+letter-spacing:5px;text-align:center;
+font-size:20px;margin-top:18px;
 }
 
-.how-card p{
-color:var(--muted);
-line-height:2;
+.verify-btn{
+width:100%;padding:14px;margin-top:14px;
+background:var(--accent);color:#080b1b;
+border:0;border-radius:9px;font-weight:bold;
 }
 
-footer{
-text-align:center;
-padding:35px 10px;
-color:var(--muted);
-font-size:12px;
-}
+#verifyMessage{margin-top:14px;line-height:1.6;overflow-wrap:anywhere}
 
-/* MOBILE */
+footer{text-align:center;padding:35px 10px;color:var(--muted);font-size:12px}
 
 @media(max-width:1000px){
 .stats{grid-template-columns:repeat(2,1fr)}
 }
 
 @media(max-width:700px){
-
-.sidebar{
-transform:translateX(-100%);
-transition:.3s;
-width:250px;
-}
-
-.sidebar.open{
-transform:translateX(0);
-}
-
-.main{
-margin-left:0;
-width:100%;
-padding:20px 5%;
-}
-
+.sidebar{transform:translateX(-100%);transition:.3s;width:250px}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0;width:100%;padding:20px 5%}
 .menu-btn{display:block}
-
 .topbar{margin-bottom:25px}
-
 .welcome{padding:23px}
-
 .welcome h1{font-size:24px}
-
 .history-card{padding:15px}
 }
 
 @media(max-width:420px){
 .stats{grid-template-columns:1fr 1fr;gap:10px}
 .stat-card{padding:16px}
-.stat-card h2{font-size:25px}
+.stat-card h2{font-size:23px}
 .stat-card p{font-size:11px}
 }
 </style>
 </head>
 
 <body>
-
 <div class="layout">
 
-<!-- SIDEBAR -->
-
 <aside class="sidebar" id="sidebar">
-
-<div class="logo">♻ E-WASTE ATM</div>
-
+<div class="logo">♻ NAVSETU</div>
 <div class="nav-title">MAIN MENU</div>
 
 <a href="dashboard.html" class="nav-link active">▦ Dashboard</a>
@@ -440,44 +208,27 @@ padding:20px 5%;
 <div class="sidebar-bottom">
 <button class="logout" onclick="logout()">↪ Logout</button>
 </div>
-
 </aside>
-
-<!-- MAIN CONTENT -->
 
 <main class="main">
 
 <div class="topbar">
-
 <button class="menu-btn" onclick="toggleMenu()">☰ Menu</button>
-
 <div class="top-right">
 <span class="theme-label" id="themeName">Neon Innovation</span>
 <div class="avatar" id="avatar">U</div>
 </div>
-
 </div>
 
-<!-- WELCOME -->
-
 <section class="welcome">
-
 <small>YOUR RECYCLING SPACE</small>
-
 <h1 id="welcomeTitle">Welcome Back!</h1>
-
 <p id="userEmail">Loading account...</p>
-<p id="welcomeText">Your journey towards a greener tomorrow starts here.</p>
-
-<a href="deposit.html" class="deposit-btn">
-♻ Deposit E-Waste
-</a>
-
+<p>Your journey towards a greener tomorrow starts here.</p>
+<a href="deposit.html" class="deposit-btn">♻ Deposit E-Waste</a>
 </section>
 
 <p class="message" id="message"></p>
-
-<!-- STATS -->
 
 <h2 class="section-title">Your Overview</h2>
 
@@ -496,6 +247,12 @@ padding:20px 5%;
 </div>
 
 <div class="stat-card">
+<div class="stat-icon">⚖️</div>
+<p>Total E-Waste Collected</p>
+<h2 id="totalWeight">0.00 kg</h2>
+</div>
+
+<div class="stat-card">
 <div class="stat-icon">⏳</div>
 <p>Pending Requests</p>
 <h2 id="pendingDeposits">0</h2>
@@ -509,12 +266,35 @@ padding:20px 5%;
 
 </section>
 
-<!-- REWARD PROGRESS -->
+<h2 class="section-title">NAVSETU Code Verification</h2>
+
+<section class="progress-card">
+<h3>♻ Enter Your Arduino Code</h3>
+<p class="progress-note">
+Enter the six-digit binary code displayed on your E-Waste ATM.
+</p>
+
+<input
+type="text"
+id="arduinoCode"
+class="verify-input"
+maxlength="6"
+inputmode="numeric"
+pattern="[01]{6}"
+placeholder="000000"
+autocomplete="off"
+>
+
+<button class="verify-btn" id="verifyBtn" onclick="verifyArduinoCode()">
+Verify Code
+</button>
+
+<p id="verifyMessage"></p>
+</section>
 
 <h2 class="section-title">Reward Progress</h2>
 
 <section class="progress-card">
-
 <h3>🎁 Next Reward: <span id="nextReward">Eco Notebook</span></h3>
 
 <div class="progress-info">
@@ -529,53 +309,38 @@ padding:20px 5%;
 <p class="progress-note" id="progressNote">
 Earn points through verified recycling deposits to unlock rewards.
 </p>
-
 </section>
 
-<!-- HISTORY -->
-
-<h2 class="section-title" id="historySection">Transaction History</h2>
+<h2 class="section-title">Transaction History</h2>
 
 <section class="history-card">
-
 <div class="history-controls">
-
-<input
-type="search"
-id="searchInput"
-placeholder="Search transaction or item..."
-oninput="renderHistory()"
->
+<input type="search" id="searchInput"
+placeholder="Search transaction or item..." oninput="renderHistory()">
 
 <select id="statusFilter" onchange="renderHistory()">
 <option value="all">All Status</option>
 <option value="pending">Pending</option>
 <option value="verified">Verified</option>
 </select>
-
 </div>
 
 <div id="history">
 <p class="empty">Loading transactions...</p>
 </div>
-
 </section>
-
-<!-- HOW IT WORKS -->
 
 <h2 class="section-title">How It Works</h2>
 
 <section class="how-card">
-<p>01. Visit the E-Waste ATM.</p>
+<p>01. Visit the NAVSETU E-Waste ATM.</p>
 <p>02. Deposit your unused electronic items.</p>
 <p>03. Your deposit request gets verified.</p>
-<p>04. Earn reward points after verification.</p>
+<p>04. Earn 25 points per kg after verification.</p>
 <p>05. Redeem rewards and track your impact.</p>
 </section>
 
-<footer>
-© 2026 E-Waste ATM | Building a Greener Tomorrow
-</footer>
+<footer>© 2026 NAVSETU | Building a Greener Tomorrow</footer>
 
 </main>
 </div>
@@ -584,32 +349,26 @@ oninput="renderHistory()"
 <script src="supabase.js"></script>
 
 <script>
-
-let allDeposits = [];
-let currentPoints = 0;
+let allDeposits=[];
+let currentPoints=0;
 
 async function checkUser(){
-
-const {data,error} = await supabaseClient.auth.getUser();
+const {data,error}=await supabaseClient.auth.getUser();
 
 if(error || !data.user){
 window.location.href="auth.html";
 return;
 }
 
-document.getElementById("userEmail").innerText =
-data.user.email || "";
-
+document.getElementById("userEmail").innerText=data.user.email || "";
 await loadDashboard(data.user);
-
 }
 
 async function loadDashboard(user){
 
-const message = document.getElementById("message");
+const message=document.getElementById("message");
 
-const {data:profile,error:profileError} =
-await supabaseClient
+const {data:profile,error:profileError}=await supabaseClient
 .from("profiles")
 .select("username,age_group,selected_theme")
 .eq("id",user.id)
@@ -625,20 +384,16 @@ message.innerText="Please complete your profile first.";
 return;
 }
 
-const username = profile.username || "User";
+const username=profile.username || "User";
 
-document.getElementById("welcomeTitle").innerText =
-"Welcome Back, "+username+"!";
-
-document.getElementById("avatar").innerText =
-username.charAt(0).toUpperCase();
+document.getElementById("welcomeTitle").innerText="Welcome Back, "+username+"!";
+document.getElementById("avatar").innerText=username.charAt(0).toUpperCase();
 
 applyTheme(profile.selected_theme || "neon");
 
-const {data:deposits,error:depositError} =
-await supabaseClient
+const {data:deposits,error:depositError}=await supabaseClient
 .from("deposits")
-.select("id,transaction_code,item_category,condition,points,created_at,status")
+.select("id,transaction_code,item_category,condition,points,weight_kg,created_at,status")
 .eq("user_id",user.id)
 .order("created_at",{ascending:false});
 
@@ -647,24 +402,29 @@ message.innerText="Deposits: "+depositError.message;
 return;
 }
 
-allDeposits = deposits || [];
+allDeposits=deposits || [];
 
-document.getElementById("totalDeposits").innerText =
-allDeposits.length;
+document.getElementById("totalDeposits").innerText=allDeposits.length;
 
-const pending = allDeposits.filter(item =>
-String(item.status || "").toLowerCase() === "pending"
+const totalWeight=allDeposits.reduce(
+(sum,item)=>sum+Number(item.weight_kg || 0),0
+);
+
+document.getElementById("totalWeight").innerText=
+totalWeight.toFixed(2)+" kg";
+
+const pending=allDeposits.filter(item=>
+String(item.status || "").toLowerCase()==="pending"
 ).length;
 
-const verified = allDeposits.filter(item =>
-String(item.status || "").toLowerCase() === "verified"
+const verified=allDeposits.filter(item=>
+String(item.status || "").toLowerCase()==="verified"
 ).length;
 
-document.getElementById("pendingDeposits").innerText = pending;
-document.getElementById("verifiedDeposits").innerText = verified;
+document.getElementById("pendingDeposits").innerText=pending;
+document.getElementById("verifiedDeposits").innerText=verified;
 
-const {data:rewards,error:rewardError} =
-await supabaseClient
+const {data:rewards,error:rewardError}=await supabaseClient
 .from("reward_transactions")
 .select("points_change")
 .eq("user_id",user.id);
@@ -674,185 +434,171 @@ message.innerText="Rewards: "+rewardError.message;
 return;
 }
 
-currentPoints = (rewards || []).reduce(
+currentPoints=(rewards || []).reduce(
 (sum,item)=>sum+Number(item.points_change || 0),0
 );
 
-document.getElementById("points").innerText =
-currentPoints;
+document.getElementById("points").innerText=currentPoints;
 
 updateProgress();
 renderHistory();
-
 }
 
 function applyTheme(theme){
-
 document.body.classList.remove("blue","dark");
 
 if(theme==="blue"){
 document.body.classList.add("blue");
-document.getElementById("themeName").innerText =
-"Blue Technology";
+document.getElementById("themeName").innerText="Blue Technology";
 }
 else if(theme==="dark"){
 document.body.classList.add("dark");
-document.getElementById("themeName").innerText =
-"Dark Mode";
+document.getElementById("themeName").innerText="Dark Mode";
 }
 else{
-document.getElementById("themeName").innerText =
-"Neon Innovation";
+document.getElementById("themeName").innerText="Neon Innovation";
 }
-
 }
 
 function updateProgress(){
 
-const rewards = [
+const rewards=[
 {name:"Eco Notebook",points:100},
 {name:"Eco Bag",points:150},
 {name:"Small Plant",points:200},
 {name:"Steel Bottle",points:250}
 ];
 
-const next = rewards.find(r=>currentPoints<r.points);
+const next=rewards.find(r=>currentPoints<r.points);
 
 if(!next){
-
-document.getElementById("nextReward").innerText =
-"All Rewards Unlocked";
-
-document.getElementById("progressPoints").innerText =
-currentPoints+" Points";
-
+document.getElementById("nextReward").innerText="All Rewards Unlocked";
+document.getElementById("progressPoints").innerText=currentPoints+" Points";
 document.getElementById("progressPercent").innerText="100%";
 document.getElementById("progressFill").style.width="100%";
-
-document.getElementById("progressNote").innerText =
+document.getElementById("progressNote").innerText=
 "You have enough points for all listed rewards. Visit the Rewards Store.";
-
 return;
 }
 
-const previous = rewards[rewards.indexOf(next)-1];
-const start = previous ? previous.points : 0;
+const previous=rewards[rewards.indexOf(next)-1];
+const start=previous ? previous.points : 0;
 
-const progress = Math.max(0,Math.min(
+const progress=Math.max(0,Math.min(
 100,((currentPoints-start)/(next.points-start))*100
 ));
 
 document.getElementById("nextReward").innerText=next.name;
+document.getElementById("progressPoints").innerText=currentPoints+" / "+next.points+" Points";
+document.getElementById("progressPercent").innerText=Math.floor(progress)+"%";
+document.getElementById("progressFill").style.width=progress+"%";
 
-document.getElementById("progressPoints").innerText =
-currentPoints+" / "+next.points+" Points";
-
-document.getElementById("progressPercent").innerText =
-Math.floor(progress)+"%";
-
-document.getElementById("progressFill").style.width =
-progress+"%";
-
-document.getElementById("progressNote").innerText =
+document.getElementById("progressNote").innerText=
 "Only "+Math.max(0,next.points-currentPoints)+
 " more points needed to unlock "+next.name+".";
-
 }
 
 function escapeHTML(value){
-
 return String(value).replace(/[&<>"']/g,char=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 })[char]);
-
 }
 
 function renderHistory(){
 
-const container = document.getElementById("history");
+const container=document.getElementById("history");
+const search=document.getElementById("searchInput").value.toLowerCase().trim();
+const filter=document.getElementById("statusFilter").value;
 
-const search = document.getElementById("searchInput")
-.value.toLowerCase().trim();
+const filtered=allDeposits.filter(item=>{
+const status=String(item.status || "pending").toLowerCase();
+const matchesStatus=filter==="all" || status===filter;
 
-const filter = document.getElementById("statusFilter").value;
-
-const filtered = allDeposits.filter(item=>{
-
-const status = String(item.status || "pending").toLowerCase();
-
-const matchesStatus = filter==="all" || status===filter;
-
-const searchable = [
-item.transaction_code,
-item.item_category,
-item.condition,
-item.status
+const searchable=[
+item.transaction_code,item.item_category,item.condition,item.status
 ].join(" ").toLowerCase();
 
 return matchesStatus && searchable.includes(search);
-
 });
 
 if(filtered.length===0){
-
-container.innerHTML =
-'<p class="empty">No matching transactions found.</p>';
-
+container.innerHTML='<p class="empty">No matching transactions found.</p>';
 return;
 }
 
-container.innerHTML = filtered.map(item=>{
+container.innerHTML=filtered.map(item=>{
 
-const status = String(item.status || "Pending");
-
-const statusClass =
-status.toLowerCase()==="verified" ?
-"verified" : "pending";
+const status=String(item.status || "Pending");
+const statusClass=status.toLowerCase()==="verified" ? "verified":"pending";
 
 return `
 <div class="history-item">
-
 <h3>♻ ${escapeHTML(item.item_category || "E-Waste")}</h3>
-
-<p><b>Transaction ID:</b>
-${escapeHTML(item.transaction_code || "N/A")}</p>
-
-<p><b>Condition:</b>
-${escapeHTML(item.condition || "N/A")}</p>
-
-<p><b>Points:</b>
-${Number(item.points || 0)}</p>
-
-<p><b>Date:</b>
-${item.created_at ?
-new Date(item.created_at).toLocaleString() : "N/A"}</p>
-
-<span class="status ${statusClass}">
-● ${escapeHTML(status)}
-</span>
-
+<p><b>Transaction ID:</b> ${escapeHTML(item.transaction_code || "N/A")}</p>
+<p><b>Condition:</b> ${escapeHTML(item.condition || "N/A")}</p>
+<p><b>Weight:</b> ${Number(item.weight_kg || 0).toFixed(2)} kg</p>
+<p><b>Points:</b> ${Number(item.points || 0)}</p>
+<p><b>Date:</b> ${item.created_at ? new Date(item.created_at).toLocaleString():"N/A"}</p>
+<span class="status ${statusClass}">● ${escapeHTML(status)}</span>
 </div>
 `;
-
 }).join("");
+}
 
+async function verifyArduinoCode(){
+
+const code=document.getElementById("arduinoCode").value.trim();
+const btn=document.getElementById("verifyBtn");
+const msg=document.getElementById("verifyMessage");
+
+msg.innerText="";
+msg.style.color="#ff7777";
+
+if(!/^[01]{6}$/.test(code)){
+msg.innerText="Enter a valid 6-digit binary code.";
+return;
+}
+
+btn.disabled=true;
+btn.innerText="Verifying...";
+
+try{
+
+const {data,error}=await supabaseClient.functions.invoke(
+"verify-code",
+{body:{code}}
+);
+
+if(error)throw error;
+if(!data || !data.success){
+throw new Error(data?.error || "Verification failed.");
+}
+
+msg.style.color="#62edbd";
+msg.innerText="Verified! You earned "+data.points+" points.";
+
+document.getElementById("arduinoCode").value="";
+await checkUser();
+
+}catch(error){
+
+msg.style.color="#ff7777";
+msg.innerText=error.message || "Verification failed.";
+
+}finally{
+
+btn.disabled=false;
+btn.innerText="Verify Code";
+
+}
 }
 
 function toggleMenu(){
-
-document.getElementById("sidebar")
-.classList.toggle("open");
-
+document.getElementById("sidebar").classList.toggle("open");
 }
 
 async function logout(){
-
-const {error} =
-await supabaseClient.auth.signOut();
+const {error}=await supabaseClient.auth.signOut();
 
 if(error){
 alert(error.message);
@@ -860,11 +606,9 @@ return;
 }
 
 window.location.href="auth.html";
-
 }
 
 checkUser();
-
 </script>
 
 </body>
