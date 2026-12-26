@@ -212,132 +212,127 @@ You will receive 25 points per kg after approval.
 </div>
 
 <script>
-document.write('<scr'+'ipt src="https://jsdelivr.net"></scr'+'ipt>');
-</script>
+const form = document.getElementById("depositForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
 
-<script src="supabase.js"></scrip>
-
-<script>
-
-const form=document.getElementById("depositForm");
-const message=document.getElementById("message");
-const submitBtn=document.getElementById("submitBtn");
-
-async function checkLogin(){
-
-const {data,error}=await supabaseClient.auth.getUser();
-
-if(error || !data.user){
-window.location.href="auth.html";
-return false;
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error("Failed to load " + src));
+    document.body.appendChild(s);
+  });
 }
 
-return true;
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 }
 
-form.addEventListener("submit",async function(event){
-
-event.preventDefault();
-
-message.innerText="";
-message.className="";
-
-submitBtn.disabled=true;
-submitBtn.innerText="Verifying and submitting...";
-
-try{
-
-const loggedIn=await checkLogin();
-
-if(!loggedIn)return;
-
-const category=document.getElementById("category").value;
-const condition=document.getElementById("condition").value;
-const weight=Number(document.getElementById("weight").value);
-const code=document.getElementById("arduinoCode").value.trim();
-
-if(!category || !condition){
-throw new Error("Please select category and condition.");
+async function checkLogin() {
+  const { data, error } = await supabaseClient.auth.getUser();
+  if (error || !data.user) {
+    window.location.href = "auth.html";
+    return false;
+  }
+  return true;
 }
 
-if(!Number.isFinite(weight) || weight<=0 || weight>1000){
-throw new Error("Please enter a valid weight.");
-}
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
 
-if(!/^[01]{6}$/.test(code)){
-throw new Error("Enter a valid 6-bit binary code.");
-}
+  message.innerText = "";
+  message.className = "";
+  submitBtn.disabled = true;
+  submitBtn.innerText = "Verifying and submitting...";
 
-const {data:{session}}=await supabaseClient.auth.getSession();
-if(!session)throw new Error("Please login again.");
+  try {
+    if (typeof supabaseClient === "undefined") {
+      throw new Error("Connection still loading. Please wait 2 seconds and try again.");
+    }
 
-const fnUrl="https://"+"vqfqjbtzmynmloeqnsgp.supabase.co/functions/v1/submit-deposit";
+    const loggedIn = await checkLogin();
+    if (!loggedIn) return;
 
-const res=await fetch(fnUrl,{
-method:"POST",
-headers:{
-"Content-Type":"application/json",
-"Authorization":"Bearer "+session.access_token
-},
-body:JSON.stringify({
-item_category:category,
-condition:condition,
-weight_kg:weight,
-code:code
-})
+    const category = document.getElementById("category").value;
+    const condition = document.getElementById("condition").value;
+    const weight = Number(document.getElementById("weight").value);
+    const code = document.getElementById("arduinoCode").value.trim();
+
+    if (!category || !condition) {
+      throw new Error("Please select category and condition.");
+    }
+    if (!Number.isFinite(weight) || weight <= 0 || weight > 1000) {
+      throw new Error("Please enter a valid weight.");
+    }
+    if (!/^[01]{6}$/.test(code)) {
+      throw new Error("Enter a valid 6-bit binary code.");
+    }
+
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) throw new Error("Please login again.");
+
+    const fnUrl = "https://" + "vqfqjbtzmynmloeqnsgp.supabase.co/functions/v1/submit-deposit";
+
+    const res = await fetch(fnUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + session.access_token
+      },
+      body: JSON.stringify({
+        item_category: category,
+        condition: condition,
+        weight_kg: weight,
+        code: code
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      throw new Error(data?.error || "Server error " + res.status);
+    }
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Deposit request failed.");
+    }
+
+    message.className = "success";
+    message.innerHTML =
+      "<b>Deposit Request Created!</b><br>" +
+      "Transaction ID: " + escapeHTML(data.deposit.transaction_code) +
+      "<br>Weight: " + weight.toFixed(2) + " kg" +
+      "<br>Status: " + escapeHTML(data.deposit.status) +
+      "<br>Points: 0";
+
+    form.reset();
+  } catch (error) {
+    console.error(error);
+    message.className = "error";
+    message.innerText = "Error: " + error.message;
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerText = "Verify Code & Submit Deposit";
+  }
 });
 
-const data=await res.json().catch(()=>({}));
-
-if(!res.ok){
-throw new Error(data?.error || "Server error "+res.status);
-}
-
-if(!data || !data.success){
-throw new Error(data?.error || "Deposit request failed.");
-}
-
-message.className="success";
-
-message.innerHTML=
-"<b>Deposit Request Created!</b><br>"+
-"Transaction ID: "+escapeHTML(data.deposit.transaction_code)+
-"<br>Weight: "+weight.toFixed(2)+" kg"+
-"<br>Status: "+escapeHTML(data.deposit.status)+
-"<br>Points: 0";
-
-form.reset();
-
-}catch(error){
-
-console.error(error);
-
-message.className="error";
-message.innerText="Error: "+error.message;
-
-}finally{
-
-submitBtn.disabled=false;
-submitBtn.innerText="Verify Code & Submit Deposit";
-
-}
-
-});
-
-function escapeHTML(value){
-
-return String(value).replace(/[&<>"']/g,char=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"'"
-})[char]);
-
-}
-
-checkLogin();
-
+(async () => {
+  try {
+    await loadScript("https://" + "cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
+    await loadScript("supabase.js");
+    await checkLogin();
+  } catch (e) {
+    message.className = "error";
+    message.innerText = "Error: " + e.message;
+  }
+})();
 </script>
 
 </body>
