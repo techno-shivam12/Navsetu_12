@@ -5,78 +5,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NAVSETU | Admin Panel</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase.js"></script>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-
-body{
- background:#070b1d;
- color:#fff;
- font-family:Arial,sans-serif;
- padding:20px;
-}
-
+body{background:#070b1d;color:white;font-family:Arial;padding:20px}
 .container{max-width:850px;margin:auto}
-
 .header{margin-bottom:25px}
-.header h1{color:#55e6ff;font-size:27px}
+.header h1{color:#55e6ff}
 .header p{color:#aab5d1;margin-top:8px}
-
-.stats,.card{
- background:#101831;
- border:1px solid #384a83;
- border-radius:15px;
- padding:20px;
- margin-bottom:20px;
-}
-
-.stats h2{
- font-size:34px;
- color:#55e6ff;
- margin-top:8px;
-}
-
-.card h3{color:#55e6ff;margin-bottom:12px}
-
-.info{
- color:#c5cee5;
- font-size:14px;
- line-height:1.9;
-}
-
-.points{
- margin-top:14px;
- padding:12px;
- background:#070b1d;
- border-radius:8px;
- color:#55e6ff;
- font-weight:bold;
-}
-
-button{
- padding:12px 18px;
- border:0;
- border-radius:8px;
- font-weight:bold;
- cursor:pointer;
- margin:8px 5px 0 0;
-}
-
+.stats,.card{background:#101831;border:1px solid #384a83;border-radius:15px;padding:20px;margin-bottom:18px}
+.stats h2{color:#55e6ff;font-size:34px;margin-top:8px}
+.info{color:#c5cee5;font-size:14px;line-height:1.9}
+.points{margin-top:12px;padding:12px;background:#070b1d;border-radius:8px;color:#55e6ff}
+input{width:100%;padding:13px;margin-top:12px;background:#070b1d;color:white;border:1px solid #384a83;border-radius:8px}
+button{padding:12px 18px;border:0;border-radius:8px;font-weight:bold;margin:8px 5px 0 0}
 .approve{background:#16c784;color:#001c12}
 .reject{background:#ff5263;color:white}
+.register{background:#55e6ff;color:#001c12}
 .refresh{background:#243a70;color:white}
-
 #message{margin:15px 0;color:#55e6ff}
 .empty{text-align:center;color:#aab5d1;padding:25px}
-.hidden{display:none}
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
 <div class="header">
@@ -86,188 +40,177 @@ button{
 
 <div id="message">Checking admin access...</div>
 
-<div id="panel" class="hidden">
-
+<div id="panel" style="display:none">
 <div class="stats">
 <p>Pending Deposit Requests</p>
 <h2 id="count">0</h2>
 </div>
 
-<button class="refresh" onclick="loadRequests()">
-↻ Refresh Requests
-</button>
-
+<button class="refresh" onclick="loadRequests()">↻ Refresh Requests</button>
 <div id="requests"></div>
-
 </div>
 </div>
 
 <script>
-
 const message=document.getElementById("message");
 const panel=document.getElementById("panel");
 const requests=document.getElementById("requests");
 
-function showMessage(text){
- message.innerText=text;
-}
+function showMessage(t){message.innerText=t;}
 
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;",
- "<":"&lt;",
- ">":"&gt;",
- '"':"&quot;",
- "'":"&#39;"
- })[c]);
+function esc(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
 }
 
 async function init(){
+const {data:{session},error}=await supabaseClient.auth.getSession();
 
- const {data:{session},error}=
- await supabaseClient.auth.getSession();
+if(error||!session){
+showMessage("Please login first.");
+return;
+}
 
- if(error||!session){
- showMessage("Please login first.");
- return;
- }
+const {data,error:checkError}=await supabaseClient.rpc("get_pending_deposits");
 
- const {data,error:checkError}=
- await supabaseClient.rpc("get_pending_deposits");
+if(checkError){
+showMessage("Admin verification failed: "+checkError.message);
+return;
+}
 
- if(checkError){
- showMessage("Admin verification failed: "+checkError.message);
- return;
- }
-
- panel.classList.remove("hidden");
- showMessage("Admin access verified.");
-
- renderRequests(data||[]);
+panel.style.display="block";
+showMessage("Admin access verified.");
+renderRequests(data||[]);
 }
 
 function renderRequests(data){
+document.getElementById("count").innerText=data.length;
 
- document.getElementById("count").innerText=data.length;
+if(!data.length){
+requests.innerHTML='<div class="empty">No pending requests!</div>';
+return;
+}
 
- if(!data.length){
- requests.innerHTML=
- '<div class="empty">No pending requests! 🎉</div>';
- return;
- }
+requests.innerHTML=data.map(item=>{
+const points=Math.floor(Number(item.weight_kg)*25);
 
- requests.innerHTML=data.map(item=>{
+return `
+<div class="card">
+<h3 style="color:#55e6ff;margin-bottom:12px">Deposit Request</h3>
 
- const weight=Number(item.weight_kg);
- const points=Math.floor(weight*25);
+<div class="info">
+<b>User:</b> ${esc(item.username)}<br>
+<b>Email:</b> ${esc(item.email)}<br>
+<b>Category:</b> ${esc(item.item_category)}<br>
+<b>Condition:</b> ${esc(item.item_condition)}<br>
+<b>Weight:</b> ${esc(item.weight_kg)} kg<br>
+<b>Date:</b> ${esc(new Date(item.created_at).toLocaleString())}<br>
+<b>Status:</b> Pending
+</div>
 
- return `
- <div class="card">
+<div class="points">Reward Points: ${points}</div>
 
- <h3>Deposit Request</h3>
+<input
+type="text"
+id="code-${item.id}"
+placeholder="Enter Arduino 6-bit binary code"
+maxlength="6"
+inputmode="numeric"
+>
 
- <div class="info">
- <b>User:</b> ${escapeHTML(item.username)}<br>
- <b>Email:</b> ${escapeHTML(item.email)}<br>
- <b>Category:</b> ${escapeHTML(item.item_category)}<br>
- <b>Condition:</b> ${escapeHTML(item.item_condition)}<br>
- <b>Weight:</b> ${escapeHTML(weight)} kg<br>
- <b>Date:</b> ${escapeHTML(new Date(item.created_at).toLocaleString())}<br>
- <b>Status:</b> Pending
- </div>
+<button class="register" onclick="registerCode('${item.id}')">
+Register Code
+</button>
 
- <div class="points">
- Reward Points: ${points} Points
- </div>
+<button class="approve" onclick="approve('${item.id}',${points})">
+Approve
+</button>
 
- <button class="approve"
- onclick="approve('${item.id}',${points})">
- Approve
- </button>
-
- <button class="reject"
- onclick="rejectDeposit('${item.id}')">
- Reject
- </button>
-
- </div>
- `;
-
- }).join("");
+<button class="reject" onclick="rejectDeposit('${item.id}')">
+Reject
+</button>
+</div>`;
+}).join("");
 }
 
 async function loadRequests(){
+showMessage("Loading requests...");
+const {data,error}=await supabaseClient.rpc("get_pending_deposits");
 
- showMessage("Loading requests...");
+if(error){
+showMessage("Error: "+error.message);
+return;
+}
 
- const {data,error}=
- await supabaseClient.rpc("get_pending_deposits");
+showMessage("Requests loaded.");
+renderRequests(data||[]);
+}
 
- if(error){
- showMessage("Error: "+error.message);
- return;
- }
+async function registerCode(id){
+const input=document.getElementById("code-"+id);
+const code=input.value.trim();
 
- showMessage("Requests loaded.");
- renderRequests(data||[]);
+if(!/^[01]{6}$/.test(code)){
+alert("Enter a valid 6-bit binary code.");
+return;
+}
+
+showMessage("Registering code...");
+
+const {data,error}=await supabaseClient.functions.invoke(
+"register-code",
+{body:{code,deposit_id:id,points:0}}
+);
+
+if(error||!data?.success){
+alert("Registration failed: "+(data?.error||error?.message||"Unknown error"));
+showMessage("Registration failed.");
+return;
+}
+
+alert("Binary code registered successfully!");
+input.value="";
+showMessage("Code registered.");
 }
 
 async function approve(id,points){
+if(!confirm("Approve deposit and award "+points+" points?"))return;
 
- if(!Number.isInteger(points)||points<0){
- alert("Invalid points.");
- return;
- }
+showMessage("Approving deposit...");
 
- if(!confirm(
- "Approve this deposit and award "+points+" points?"
- ))return;
+const {error}=await supabaseClient.rpc("approve_deposit",{
+p_deposit_id:id,
+p_points:points
+});
 
- showMessage("Approving deposit...");
+if(error){
+alert("Approval failed: "+error.message);
+showMessage("Approval failed.");
+return;
+}
 
- const {error}=await supabaseClient.rpc(
- "approve_deposit",
- {
- p_deposit_id:id,
- p_points:points
- }
- );
-
- if(error){
- alert("Approval failed: "+error.message);
- showMessage("Approval failed.");
- return;
- }
-
- alert("Deposit approved! "+points+" points awarded.");
-
- await loadRequests();
+alert("Deposit approved!");
+await loadRequests();
 }
 
 async function rejectDeposit(id){
+if(!confirm("Reject this deposit?"))return;
 
- if(!confirm("Are you sure you want to reject this deposit?"))return;
+const {error}=await supabaseClient.rpc("reject_deposit",{
+p_deposit_id:id
+});
 
- showMessage("Rejecting deposit...");
+if(error){
+alert("Rejection failed: "+error.message);
+return;
+}
 
- const {error}=await supabaseClient.rpc(
- "reject_deposit",
- {p_deposit_id:id}
- );
-
- if(error){
- alert("Rejection failed: "+error.message);
- showMessage("Rejection failed.");
- return;
- }
-
- alert("Deposit rejected.");
-
- await loadRequests();
+alert("Deposit rejected.");
+await loadRequests();
 }
 
 init();
-
 </script>
 </body>
 </html>
