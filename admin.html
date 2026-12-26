@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,11 +18,9 @@ body{background:#070b1d;color:white;font-family:Arial;padding:20px}
 .stats h2{color:#55e6ff;font-size:34px;margin-top:8px}
 .info{color:#c5cee5;font-size:14px;line-height:1.9}
 .points{margin-top:12px;padding:12px;background:#070b1d;border-radius:8px;color:#55e6ff}
-input{width:100%;padding:13px;margin-top:12px;background:#070b1d;color:white;border:1px solid #384a83;border-radius:8px}
-button{padding:12px 18px;border:0;border-radius:8px;font-weight:bold;margin:8px 5px 0 0}
+button{padding:12px 18px;border:0;border-radius:8px;font-weight:bold;margin:8px 5px 0 0;cursor:pointer}
 .approve{background:#16c784;color:#001c12}
 .reject{background:#ff5263;color:white}
-.register{background:#55e6ff;color:#001c12}
 .refresh{background:#243a70;color:white}
 #message{margin:15px 0;color:#55e6ff}
 .empty{text-align:center;color:#aab5d1;padding:25px}
@@ -56,7 +53,9 @@ const message=document.getElementById("message");
 const panel=document.getElementById("panel");
 const requests=document.getElementById("requests");
 
-function showMessage(t){message.innerText=t;}
+function showMessage(t){
+message.innerText=t;
+}
 
 function esc(v){
 return String(v??"").replace(/[&<>"']/g,c=>({
@@ -111,18 +110,6 @@ return `
 
 <div class="points">Reward Points: ${points}</div>
 
-<input
-type="text"
-id="code-${item.id}"
-placeholder="Enter Arduino 6-bit binary code"
-maxlength="6"
-inputmode="numeric"
->
-
-<button class="register" onclick="registerCode('${item.id}')">
-Register Code
-</button>
-
 <button class="approve" onclick="approve('${item.id}',${points})">
 Approve
 </button>
@@ -136,6 +123,7 @@ Reject
 
 async function loadRequests(){
 showMessage("Loading requests...");
+
 const {data,error}=await supabaseClient.rpc("get_pending_deposits");
 
 if(error){
@@ -145,33 +133,6 @@ return;
 
 showMessage("Requests loaded.");
 renderRequests(data||[]);
-}
-
-async function registerCode(id){
-const input=document.getElementById("code-"+id);
-const code=input.value.trim();
-
-if(!/^[01]{6}$/.test(code)){
-alert("Enter a valid 6-bit binary code.");
-return;
-}
-
-showMessage("Registering code...");
-
-const {data,error}=await supabaseClient.functions.invoke(
-"register-code",
-{body:{code,deposit_id:id,points:0}}
-);
-
-if(error||!data?.success){
-alert("Registration failed: "+(data?.error||error?.message||"Unknown error"));
-showMessage("Registration failed.");
-return;
-}
-
-alert("Binary code registered successfully!");
-input.value="";
-showMessage("Code registered.");
 }
 
 async function approve(id,points){
